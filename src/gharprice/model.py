@@ -16,6 +16,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 
 from .baselines import fit_baseline
+from .data import known_locations
 from .evaluate import cross_validate_all, evaluate_all
 from .features import build_features, feature_columns_for
 
@@ -71,6 +72,7 @@ def train_all(df, test_size: float = TEST_SIZE,
         "models": models,
         "best": best,
         "feature_columns": feature_columns,
+        "locations": known_locations(df),
         "metrics": metrics,
         "cv_r2": cv_scores,
         "n_train": int(len(X_train)),
