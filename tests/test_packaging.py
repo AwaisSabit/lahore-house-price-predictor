@@ -51,3 +51,11 @@ def test_data_note_exists():
     assert "CC-BY-4.0" in text
     assert "Type 0" in text
     assert "12,781" in text
+
+
+def test_changelog_records_version_1_0_0():
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "1.0.0" in text
+    assert "12,781" in text
+    assert "Random Forest" in text
+    assert "predict-batch" in text
