@@ -2,12 +2,15 @@
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from gharprice.evaluate import (
     cross_validate_all,
     evaluate_all,
+    feature_importances,
     regression_metrics,
     render_comparison,
+    render_importances,
     render_weakness,
     weakness_by_location,
     weakness_by_price_band,
@@ -103,3 +106,41 @@ def test_render_weakness_shows_locations_and_bands():
     assert "Gulberg" in text
     assert "under 1 crore" in text
     assert "Weakest locations" in text
+
+
+def test_feature_importances_sorted_biggest_first(small_bundle):
+    rows = feature_importances(small_bundle["models"]["random_forest"],
+                               small_bundle["feature_columns"])
+    assert len(rows) == 10
+    shares = [share for _, share in rows]
+    assert shares == sorted(shares, reverse=True)
+    assert all(0 < share <= 1 for share in shares)
+
+
+def test_feature_importances_sum_to_one(small_bundle):
+    rows = feature_importances(small_bundle["models"]["random_forest"],
+                               small_bundle["feature_columns"], top_n=None)
+    assert sum(share for _, share in rows) == pytest.approx(1.0)
+
+
+def test_feature_importances_area_dominates(small_bundle):
+    rows = feature_importances(small_bundle["models"]["random_forest"],
+                               small_bundle["feature_columns"])
+    assert rows[0][0] == "area_marla"
+    assert rows[0][1] > 0.5
+
+
+def test_feature_importances_rejects_linear_model(small_bundle):
+    with pytest.raises(ValueError, match="does not have feature importances"):
+        feature_importances(small_bundle["models"]["linear"],
+                            small_bundle["feature_columns"])
+
+
+def test_render_importances_shows_percentages(small_bundle):
+    rows = feature_importances(small_bundle["models"]["random_forest"],
+                               small_bundle["feature_columns"])
+    text = render_importances(rows)
+    assert "What drives the price" in text
+    assert "Random Forest" in text
+    assert "area_marla" in text
+    assert "%" in text

@@ -14,7 +14,9 @@ from .batch import predict_batch
 from .data import DATA_PATH, load_houses, validate_houses
 from .demo import build_demo, render_demo
 from .evaluate import (
+    feature_importances,
     render_comparison,
+    render_importances,
     render_weakness,
     weakness_by_location,
     weakness_by_price_band,
@@ -107,6 +109,10 @@ def cmd_evaluate(args) -> int:
     print(render_weakness(
         weakness_by_location(test_frame, y_test, y_pred),
         weakness_by_price_band(test_frame, y_test, y_pred)))
+    print()
+    print(render_importances(
+        feature_importances(bundle["models"]["random_forest"],
+                            bundle["feature_columns"])))
     return 0
 
 

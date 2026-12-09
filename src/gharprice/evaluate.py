@@ -94,6 +94,31 @@ def weakness_by_price_band(test_frame: pd.DataFrame, y_true, y_pred) -> pd.DataF
         mape=("pct_error", "mean"))
 
 
+def feature_importances(model, feature_columns, top_n: int = 10) -> list:
+    """(feature, share) pairs for a tree model, biggest first.
+
+    The share is the fraction of the model's splits each feature
+    accounts for, so the shares add up to 1 across all features.
+    Models without tree splits, like Linear Regression, raise a plain
+    error instead of inventing a number.
+    """
+    if not hasattr(model, "feature_importances_"):
+        raise ValueError("This model does not have feature importances.")
+    pairs = sorted(zip(feature_columns, model.feature_importances_),
+                   key=lambda pair: pair[1], reverse=True)
+    rows = [(name, float(share)) for name, share in pairs]
+    return rows if top_n is None else rows[:top_n]
+
+
+def render_importances(rows: list, label: str = "Random Forest") -> str:
+    """The feature importances, biggest first, as percentages."""
+    lines = [f"What drives the price ({label} feature importances):"]
+    for name, share in rows:
+        display = name.replace("location_", "")
+        lines.append(f"  {display:<28s} {share * 100:5.1f}%")
+    return "\n".join(lines)
+
+
 def render_comparison(metrics: dict, labels: dict, cv_r2: dict = None) -> str:
     """The held-out comparison table, plain text."""
     lines = ["Model                    MAE            RMSE          R2    MAPE"]

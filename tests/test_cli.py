@@ -74,6 +74,15 @@ def test_cli_evaluate_prints_table_and_weakness(capsys):
     assert "Error by price band" in out
 
 
+def test_cli_evaluate_shows_feature_importances(capsys):
+    code = run_cli(["evaluate", "--data", str(FIXTURE_PATH)])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "What drives the price" in out
+    assert "Random Forest feature importances" in out
+    assert "area_marla" in out
+
+
 def test_cli_demo_trains_when_no_bundle(tmp_path, capsys):
     code = run_cli(["demo", "--data", str(FIXTURE_PATH),
                     "--model", str(tmp_path / "model.joblib")])
