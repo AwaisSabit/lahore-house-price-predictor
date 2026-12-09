@@ -59,7 +59,7 @@ def test_defaults_are_the_common_case():
 def test_validate_inputs_accepts_sane_house():
     validate_inputs(10, 6, 2, 0, 0, 2023)
     validate_inputs(0.5, 0, 0, 0, 0, 2015)
-    validate_inputs(100, 6, 5, 5, 5, 2026)
+    validate_inputs(40, 6, 5, 5, 5, 2026)
 
 
 def test_validate_inputs_rejects_zero_area():
@@ -67,9 +67,14 @@ def test_validate_inputs_rejects_zero_area():
         validate_inputs(0, 6, 2, 0, 0, 2023)
 
 
+def test_validate_inputs_rejects_negative_area():
+    with pytest.raises(ValueError, match="Area must be between"):
+        validate_inputs(-5, 6, 2, 0, 0, 2023)
+
+
 def test_validate_inputs_rejects_huge_area():
     with pytest.raises(ValueError, match="Area must be between"):
-        validate_inputs(101, 6, 2, 0, 0, 2023)
+        validate_inputs(41, 6, 2, 0, 0, 2023)
 
 
 def test_validate_inputs_rejects_bad_utilities():

@@ -23,7 +23,9 @@ DEFAULT_NEAR_SCHOOL = 0
 DEFAULT_NEAR_BANK = 0
 
 MIN_AREA_MARLA = 0.5
-MAX_AREA_MARLA = 100
+# The training data spans 2–40 marla, so a bigger plot is outside
+# what the model has ever seen and is refused rather than guessed.
+MAX_AREA_MARLA = 40
 MIN_YEAR_LISTED = 2015
 MAX_YEAR_LISTED = 2026
 

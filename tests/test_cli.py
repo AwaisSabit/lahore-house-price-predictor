@@ -49,6 +49,43 @@ def test_cli_predict_bad_area_returns_error(small_bundle_path, capsys):
     assert "Cannot predict" in capsys.readouterr().out
 
 
+def test_cli_predict_negative_area_returns_error(small_bundle_path, capsys):
+    code = run_cli(["predict", "--area-marla", "-5", "--location", "DHA",
+                    "--model", str(small_bundle_path)])
+    assert code == 2
+    out = capsys.readouterr().out
+    assert "Cannot predict" in out
+    assert "between 0.5 and 40 marla" in out
+
+
+def test_cli_predict_area_over_40_returns_error(small_bundle_path, capsys):
+    # The training data spans 2-40 marla; bigger plots are refused
+    # rather than guessed.
+    code = run_cli(["predict", "--area-marla", "41", "--location", "DHA",
+                    "--model", str(small_bundle_path)])
+    assert code == 2
+    out = capsys.readouterr().out
+    assert "Cannot predict" in out
+    assert "between 0.5 and 40 marla" in out
+
+
+def test_cli_predict_area_40_is_allowed(small_bundle_path, capsys):
+    code = run_cli(["predict", "--area-marla", "40", "--location", "DHA",
+                    "--model", str(small_bundle_path)])
+    assert code == 0
+    assert "Predicted price:" in capsys.readouterr().out
+
+
+def test_cli_predict_unknown_location_reports_other(small_bundle_path, capsys):
+    code = run_cli(["predict", "--area-marla", "10",
+                    "--location", "Faisal Town",
+                    "--model", str(small_bundle_path)])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "10 marla in Other" in out
+    assert "Other-area rate" in out
+
+
 def test_cli_predict_missing_model_returns_error(tmp_path, capsys):
     code = run_cli(["predict", "--area-marla", "10", "--location", "DHA",
                     "--model", str(tmp_path / "missing.joblib")])
