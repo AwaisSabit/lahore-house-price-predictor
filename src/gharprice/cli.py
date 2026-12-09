@@ -61,8 +61,8 @@ def _train_and_save(args):
 def cmd_train(args) -> int:
     df, bundle = _train_and_save(args)
     print(render_comparison(bundle["metrics"], MODEL_LABELS, bundle["cv_r2"]))
-    write_comparison_report(bundle, REPORT_PATH)
-    print(f"Comparison report written to {REPORT_PATH}.")
+    write_comparison_report(bundle, args.report)
+    print(f"Comparison report written to {args.report}.")
     print(f"Model saved to {args.model}.")
     return 0
 
@@ -156,6 +156,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_train = sub.add_parser("train", help="Train all models and save the best.")
     p_train.add_argument("--data", type=Path, default=DATA_PATH)
     p_train.add_argument("--model", type=Path, default=MODEL_PATH)
+    p_train.add_argument("--report", type=Path, default=REPORT_PATH)
     p_train.set_defaults(func=cmd_train)
 
     p_predict = sub.add_parser("predict", help="Predict one house price.")
