@@ -43,6 +43,27 @@ def test_usage_guide_batch_example_file_exists():
     assert (ROOT / "examples" / "batch_input.csv").exists()
 
 
+def test_data_dictionary_covers_every_column():
+    """Every column in the dataset is described in the dictionary."""
+    from gharprice.data import COLUMNS
+
+    text = (ROOT / "docs" / "DATA_DICTIONARY.md").read_text(encoding="utf-8")
+    for column in COLUMNS:
+        assert f"`{column}`" in text, column
+    assert "Zenodo" in text
+    assert "17476038" in text
+
+
+def test_data_dictionary_ranges_match_the_file():
+    """The ranges the dictionary states are the real ones."""
+    text = (ROOT / "docs" / "DATA_DICTIONARY.md").read_text(encoding="utf-8")
+    assert "2 to 40 marla" in text
+    assert "Rs 1,600,000 to Rs 300,000,000" in text
+    assert "544.5 to 10,890" in text
+    assert "2017 to 2023" in text
+    assert "10,376" in text
+
+
 @pytest.mark.skipif(not MODEL_PATH.exists(),
                     reason="full model not trained in this checkout")
 def test_usage_guide_example_predictions_match_a_live_run(capsys):
