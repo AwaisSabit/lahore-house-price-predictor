@@ -1,6 +1,6 @@
 """Command line interface for the Lahore house price predictor.
 
-Commands: train, predict, evaluate, demo.
+Commands: train, predict, evaluate, demo, areas, predict-batch.
 """
 
 import argparse
@@ -8,6 +8,7 @@ from pathlib import Path
 
 from sklearn.model_selection import train_test_split
 
+from .areas import area_table, render_areas
 from .baselines import predict_baseline_frame
 from .data import DATA_PATH, load_houses, validate_houses
 from .demo import build_demo, render_demo
@@ -117,6 +118,12 @@ def cmd_demo(args) -> int:
     return 0
 
 
+def cmd_areas(args) -> int:
+    df = _load_data(args.data)
+    print(render_areas(area_table(df)))
+    return 0
+
+
 def write_comparison_report(bundle: dict, path: Path) -> Path:
     """Write the held-out comparison table to a Markdown report."""
     lines = ["# Model comparison — Lahore house prices", ""]
@@ -187,6 +194,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--data", type=Path, default=DATA_PATH)
     p_demo.add_argument("--model", type=Path, default=MODEL_PATH)
     p_demo.set_defaults(func=cmd_demo)
+
+    p_areas = sub.add_parser(
+        "areas", help="List every area with its median price per marla.")
+    p_areas.add_argument("--data", type=Path, default=DATA_PATH)
+    p_areas.set_defaults(func=cmd_areas)
 
     return parser
 
