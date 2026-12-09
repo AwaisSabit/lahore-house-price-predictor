@@ -34,9 +34,14 @@ Python 3.10 or newer. No API keys, no paid services.
 gharprice train      # train all models, save the best, write the report
 gharprice demo       # example houses with the comparison table
 gharprice evaluate   # held-out results plus where the model is weakest
+gharprice areas      # every area with its median price per marla
 gharprice predict --area-marla 10 --location DHA
 gharprice predict --area-marla 20 --location "Bahria Town" --year 2023
+gharprice predict-batch --input examples/batch_input.csv --output predictions.csv
 ```
+
+Worked examples for every command, with the real output each one
+gave, are in `docs/USAGE.md`.
 
 `predict` takes `--area-marla` and `--location` (required). Optional:
 `--year` (default 2023), `--utilities` 0–6 (default 6),
