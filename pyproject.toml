@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gharprice"
+version = "1.0.0"
+description = "Predict house prices in Lahore, Pakistan from real Zameen.com listings, with honest held-out metrics."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+    {name = "Awais Sabit"},
+]
+dependencies = [
+    "pandas==3.1.2",
+    "numpy==2.5.5",
+    "scikit-learn==1.9.1",
+    "joblib==1.6.0",
+]
+
+[project.scripts]
+gharprice = "gharprice.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
