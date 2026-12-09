@@ -10,6 +10,7 @@ from sklearn.model_selection import train_test_split
 
 from .areas import area_table, render_areas
 from .baselines import predict_baseline_frame
+from .batch import predict_batch
 from .data import DATA_PATH, load_houses, validate_houses
 from .demo import build_demo, render_demo
 from .evaluate import (
@@ -124,6 +125,21 @@ def cmd_areas(args) -> int:
     return 0
 
 
+def cmd_predict_batch(args) -> int:
+    bundle = _load_bundle(args.model)
+    if bundle is None:
+        return 2
+    try:
+        result = predict_batch(bundle, args.input, args.output)
+    except ValueError as exc:
+        print(f"Cannot predict: {exc}")
+        return 2
+    print(f"Predicted {result['predicted']} houses, "
+          f"skipped {result['skipped']} rows.")
+    print(f"Predictions written to {result['output']}.")
+    return 0
+
+
 def write_comparison_report(bundle: dict, path: Path) -> Path:
     """Write the held-out comparison table to a Markdown report."""
     lines = ["# Model comparison — Lahore house prices", ""]
@@ -199,6 +215,15 @@ def build_parser() -> argparse.ArgumentParser:
         "areas", help="List every area with its median price per marla.")
     p_areas.add_argument("--data", type=Path, default=DATA_PATH)
     p_areas.set_defaults(func=cmd_areas)
+
+    p_batch = sub.add_parser(
+        "predict-batch", help="Predict prices for houses in a CSV file.")
+    p_batch.add_argument("--input", type=Path, required=True,
+                         help="CSV with area_marla and location columns.")
+    p_batch.add_argument("--output", type=Path, required=True,
+                         help="Where to write the predictions CSV.")
+    p_batch.add_argument("--model", type=Path, default=MODEL_PATH)
+    p_batch.set_defaults(func=cmd_predict_batch)
 
     return parser
 
